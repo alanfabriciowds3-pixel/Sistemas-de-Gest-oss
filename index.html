@@ -2611,7 +2611,353 @@ function resetData() {
   });
 }
 
-window.addEventListener('DOMContentLoaded', load);
+window.addEventListener('DOMContentLoaded', load);(function () {
+  const KEEP_WORDS = [
+    '99', 'energia', 'luz', 'agua', 'água', 'internet', 'telefone',
+    'netflix', 'globoplay', 'google', 'google play', 'academia', 'aluguel'
+  ];
+
+  function normTxt(v) {
+    return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  function extractVal(txt) {
+    const s = String(txt || '');
+    const list = [...s.matchAll(/(?:R\$|\$)?\s*(\d{1,3}(?:[.\s]\d{3})*,\d{2}|\d+[,\.]\d{2}|\d+(?:[.\s]\d{3})+)/g)];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const n = parseMoney(list[i][1].replace(/\s+/g, ''));
+      if (n > 0 && n < 100000000) return Number(n.toFixed(2));
+    }
+    return 0;
+  }
+
+  function extractDateTime(txt) {
+    const s = String(txt || '');
+    const now = new Date();
+    const hm = s.match(/\b([01]?\d|2[0-3])[:h]([0-5]\d)\b/i);
+    const dm = s.match(/\b([0-2]?\d|3[01])[\/\-](0?\d|1[0-2])(?:[\/\-](\d{2,4}))?\b/);
+    let y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    if (dm) {
+      d = Math.min(31, Math.max(1, parseInt(dm[1], 10)));
+      m = Math.min(12, Math.max(1, parseInt(dm[2], 10)));
+      if (dm[3]) {
+        const yy = parseInt(dm[3], 10);
+        y = yy < 100 ? 2000 + yy : yy;
+      }
+    }
+    const hh = hm ? parseInt(hm[1], 10) : now.getHours();
+    const mm = hm ? parseInt(hm[2], 10) : now.getMinutes();
+    const dt = new Date(y, m - 1, d, hh, mm, 0);
+    if (isNaN(dt.getTime())) {
+      return { date: todayISO(), createdAt: new Date().toISOString(), ms: Date.now() };
+    }
+    return {
+      date: `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`,
+      createdAt: dt.toISOString(),
+      ms: dt.getTime()
+    };
+  }
+
+  function detectPayMethod(nTxt, nSrc) {
+    const all = `${nTxt} ${nSrc}`;
+    if (/\bdinheiro\b|\bespecie\b|\bcash\b/.test(all)) return 'Dinheiro';
+    if (/\bpix\b/.test(all)) return 'Pix';
+    if (/\bcredito\b|\bcrédito\b|\bparcelad/.test(all)) return 'Crédito';
+    if (/\bdebito\b|\bdébito\b/.test(all)) return 'Débito';
+    if (/google\s*pay|carteira|wallet|nubank|caixa|c6|inter|riachuelo|neon|htn|pernambucana/.test(all)) return 'Pix';
+    return 'Débito';
+  }
+
+  function detectAccountAndCard(nTxt, nSrc) {
+    const all = `${nTxt} ${nSrc}`;
+    let accountId = null;
+    if (/caixa\s*economica|cef|caixaaqui/.test(all)) accountId = 'caixa';
+    else if (/nubank|\bnu\b|roxinho/.test(all)) accountId = 'nubank';
+    else if (/\bc6\b|c6\s*bank/.test(all)) accountId = 'c6';
+    else if (/\binter\b|banco\s*inter/.test(all)) accountId = 'inter';
+    else if (/dinheiro\s*em\s*caixa|caixa\s*fisico/.test(all)) accountId = 'cash';
+
+    let cardId = null;
+    if (Array.isArray(cardsConfig)) {
+      const hit = cardsConfig.find(c => {
+        const cn = normTxt(c && c.name);
+        return cn && new RegExp(`\\b${cn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(all);
+      });
+      if (hit) cardId = hit.id;
+    }
+    if (!cardId) {
+      if (/riachuelo/.test(all)) cardId = 'card_riachuelo';
+      else if (/pernambucana/.test(all)) cardId = 'card_pernambucana';
+      else if (/\bhtn\b/.test(all)) cardId = 'card_htn';
+      else if (/cartao\s*neon|neon\s*card/.test(all)) cardId = 'card_neon';
+    }
+    return { accountId, cardId };
+  }
+
+  function buildDesc(rawText, sourceApp) {
+    const raw = String(rawText || '').trim();
+    const nTxt = normTxt(raw);
+    const nSrc = normTxt(sourceApp);
+    const tags = [];
+
+    KEEP_WORDS.forEach(w => {
+      const nw = normTxt(w);
+      if (nw && new RegExp(`(^|\\s)${nw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$|[.,:;!?])`).test(nTxt)) {
+        const map = {
+          '99': '99', 'energia': 'Energia', 'luz': 'Luz', 'agua': 'Água', 'água': 'Água',
+          'internet': 'Internet', 'telefone': 'Telefone', 'netflix': 'Netflix',
+          'globoplay': 'Globoplay', 'google': 'Google', 'google play': 'Google Play',
+          'academia': 'Academia', 'aluguel': 'Aluguel'
+        };
+        const label = map[w] || map[nw] || w;
+        if (!tags.includes(label)) tags.push(label);
+      }
+    });
+
+    if (/google\s*pay|carteira\s*do\s*google|wallet/.test(`${nTxt} ${nSrc}`) && !tags.includes('Google')) {
+      tags.unshift('Google');
+    }
+
+    let clean = raw
+      .replace(/r\$\s*\d{1,3}(?:[.\s]\d{3})*,\d{2}/gi, ' ')
+      .replace(/\b\d{1,3}(?:[.\s]\d{3})*,\d{2}\b/g, ' ')
+      .replace(/\b([01]?\d|2[0-3])[:h]([0-5]\d)\b/gi, ' ')
+      .replace(/\b([0-2]?\d|3[01])[\/\-](0?\d|1[0-2])(?:[\/\-](\d{2,4}))?\b/g, ' ')
+      .replace(/\b(pix|compra|pagamento|transferencia|transferência|recebido|recebimento|aprovada|aprovado|no credito|no crédito|no debito|no débito|fatura|vencimento)\b/gi, ' ')
+      .replace(/[^\w\sÀ-ÿ/-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (clean.length > 48) clean = clean.slice(0, 48).trim();
+    if (tags.length && clean && !normTxt(clean).includes(normTxt(tags[0]))) {
+      return `${tags.join(' / ')} - ${clean}`.slice(0, 64);
+    }
+    if (tags.length) return tags.join(' / ');
+    if (clean) return clean;
+    return String(sourceApp || 'Notificação').trim().slice(0, 40) || 'Notificação';
+  }
+
+  function parsePaymentNotification(rawText, sourceApp = '') {
+    const amount = extractVal(rawText);
+    const nTxt = normTxt(rawText);
+    const nSrc = normTxt(sourceApp);
+    const method = detectPayMethod(nTxt, nSrc);
+    const { accountId, cardId } = detectAccountAndCard(nTxt, nSrc);
+    const description = buildDesc(rawText, sourceApp);
+    const dt = extractDateTime(rawText);
+
+    const isBillPay = /\b(pagamento\s*(de\s*)?fatura|fatura\s*paga|pagou\s*(a\s*)?fatura)\b/.test(nTxt);
+    const isCardBuy = Boolean(cardId) && !isBillPay && (method === 'Crédito' || /\b(credito|crédito|cartao|cartão|parcela|fatura)\b/.test(nTxt));
+    const isRent = /\baluguel\b/.test(nTxt);
+    const isIncoming = /\b(pix\s*recebido|recebeu|transferencia\s*recebida|transferência\s*recebida|deposito\s*recebido|depósito\s*recebido|entrou\s*r\$|valor\s*recebido)\b/.test(nTxt);
+    const isThirdParty = isIncoming && /\b(terceiro|combinado|acordo|pendente|a\s*receber)\b/.test(nTxt);
+
+    let kind = isIncoming ? 'income' : 'expense';
+    if (isBillPay) kind = 'card_payment';
+    else if (isCardBuy) kind = 'card_purchase';
+
+    return {
+      rawText: String(rawText || ''),
+      sourceApp: String(sourceApp || ''),
+      amount,
+      method,
+      accountId: accountId || 'nubank',
+      cardId,
+      description,
+      kind,
+      isRent,
+      isThirdParty,
+      date: dt.date,
+      createdAt: dt.createdAt,
+      eventMs: dt.ms
+    };
+  }
+
+  function isDuplicateNotificationEvent(p) {
+    if (!p || p.amount <= 0) return true;
+    const windowMs = 8 * 60 * 1000;
+    const nowMs = Number(p.eventMs) || Date.now();
+    const pDesc = normTxt(p.description);
+    const targetNature = p.kind === 'income' ? 'income' : (p.kind === 'card_purchase' ? 'card' : 'expense');
+
+    const inTx = Array.isArray(txs) && txs.some(t => {
+      if (!t || Math.abs((Number(t.amount) || 0) - p.amount) >= 0.01) return false;
+      const tNat = t.type === 'income' ? 'income' : 'expense';
+      if (tNat !== targetNature && targetNature !== 'card') return false;
+      const refMs = t.createdAt ? new Date(t.createdAt).getTime() : (t.date ? new Date(t.date + 'T12:00:00').getTime() : 0);
+      if (!refMs || isNaN(refMs)) return false;
+      if (Math.abs(nowMs - refMs) > windowMs) return false;
+      return (!t.sourceApp || !p.sourceApp || normTxt(t.sourceApp) !== normTxt(p.sourceApp) || normTxt(t.desc) === pDesc);
+    });
+    if (inTx) return true;
+
+    if (p.kind === 'card_purchase' && Array.isArray(cardsConfig)) {
+      const inCard = cardsConfig.some(c => {
+        if (!c || !Array.isArray(c.history)) return false;
+        return c.history.some(h => {
+          if (!h || Math.abs((Number(h.amount) || 0) - p.amount) >= 0.01) return false;
+          const refMs = h.createdAt ? new Date(h.createdAt).getTime() : 0;
+          return refMs && !isNaN(refMs) && Math.abs(nowMs - refMs) <= windowMs;
+        });
+      });
+      if (inCard) return true;
+    }
+    return false;
+  }
+
+  function reconcileFixedBillNotification(p) {
+    if (!Array.isArray(txs)) return null;
+    const ym = (p.date || todayISO()).slice(0, 7);
+    const pDesc = normTxt(p.description);
+    const idx = txs.findIndex(t => {
+      if (!t || t.status !== 'pending' || t.type !== 'expense') return false;
+      if (!(t.date || '').startsWith(ym)) return false;
+      const diff = Math.abs((Number(t.amount) || 0) - p.amount);
+      const tDesc = normTxt(t.desc);
+      const okDesc = (tDesc && pDesc && (tDesc.includes(pDesc) || pDesc.includes(tDesc))) || (t.cat === 'Despesas Fixas' && diff < 0.05);
+      return okDesc && diff <= Math.max(2, p.amount * 0.05);
+    });
+    if (idx === -1) return null;
+    const tx = txs[idx];
+    tx.status = 'paid';
+    tx.accountId = p.accountId || tx.accountId || 'nubank';
+    tx.date = p.date || todayISO();
+    tx.paymentMethod = p.method;
+    tx.sourceApp = p.sourceApp;
+    addTetoCycleExpense({
+      id: tx.id,
+      desc: tx.desc,
+      amount: Number(tx.amount) || p.amount,
+      date: tx.date,
+      source: 'tx',
+      cat: tx.cat || 'Despesas Fixas'
+    });
+    return tx;
+  }
+
+  function refreshView() {
+    if (typeof renderNotifications === 'function') renderNotifications();
+    if (typeof updateTetoFab === 'function') updateTetoFab();
+    if (currentTab === 'quick' && typeof renderQuickSearchSchedule === 'function') renderQuickSearchSchedule();
+    else if (currentTab === 'finance' && typeof renderFinance === 'function') renderFinance();
+    else if (currentTab === 'orders' && typeof renderOrders === 'function') renderOrders();
+    else if (currentTab === 'admin') {
+      if (currentAdminTab === 'finance' && typeof renderAdminFinance === 'function') renderAdminFinance();
+      else if (typeof renderAdminOrders === 'function') renderAdminOrders();
+    }
+    const m = document.getElementById('qrTetoModal');
+    if (m && !m.classList.contains('hidden') && typeof qrAtualizarModalTeto === 'function') qrAtualizarModalTeto();
+  }
+
+  window.parsePaymentNotification = parsePaymentNotification;
+  window.isDuplicateNotificationEvent = isDuplicateNotificationEvent;
+  window.reconcileFixedBillNotification = reconcileFixedBillNotification;
+
+  window.processPaymentNotification = function processPaymentNotification(rawText, sourceApp = '') {
+    try {
+      const p = parsePaymentNotification(rawText, sourceApp);
+      if (!p || p.amount <= 0) return { ok: false, reason: 'no_amount' };
+      if (p.method === 'Dinheiro') return { ok: false, reason: 'cash_ignored' };
+      if (isDuplicateNotificationEvent(p)) return { ok: false, reason: 'duplicate' };
+
+      localStorage.removeItem(STORAGE.wipedToZero);
+
+      if (p.kind === 'card_purchase' && p.cardId) {
+        const card = cardsConfig.find(c => c.id === p.cardId);
+        if (card) {
+          const hid = genId();
+          card.currentBill = Number(((Number(card.currentBill) || 0) + p.amount).toFixed(2));
+          if (!Array.isArray(card.history)) card.history = [];
+          card.history.unshift({ id: hid, note: p.description, amount: p.amount, createdAt: p.createdAt, status: 'open' });
+          addTetoCycleExpense({ id: hid, desc: `${card.name}: ${p.description}`, amount: p.amount, date: p.date, source: 'card', cardId: card.id, cat: 'Gasto' });
+          saveAll();
+          refreshView();
+          return { ok: true, mode: 'card_purchase' };
+        }
+      }
+
+      if (p.kind === 'card_payment' && p.cardId) {
+        const card = cardsConfig.find(c => c.id === p.cardId);
+        if (card) {
+          const pay = Math.min(p.amount, Math.max(0, Number(card.currentBill) || 0)) || p.amount;
+          card.currentBill = Number(Math.max(0, (Number(card.currentBill) || 0) - pay).toFixed(2));
+          let rem = pay;
+          if (Array.isArray(card.history)) {
+            card.history.forEach(h => {
+              if (!h || h.status === 'paid' || rem <= 0) return;
+              const hAmt = Number(h.amount) || 0;
+              if (rem + 0.009 >= hAmt) {
+                h.status = 'paid';
+                rem = Number(Math.max(0, rem - hAmt).toFixed(2));
+              }
+            });
+          }
+          txs.unshift({
+            id: genId(), desc: `Fatura Cartão ${card.name}`, amount: pay, type: 'expense',
+            cat: 'Cartão', date: p.date, createdAt: p.createdAt, accountId: p.accountId || 'nubank',
+            paymentMethod: p.method, sourceApp: p.sourceApp, status: 'paid'
+          });
+          saveAll();
+          refreshView();
+          return { ok: true, mode: 'card_payment' };
+        }
+      }
+
+      if (p.kind === 'income') {
+        const st = p.isThirdParty ? 'pending' : 'paid';
+        txs.unshift({
+          id: genId(), desc: p.description, amount: p.amount, type: 'income',
+          cat: p.isThirdParty ? 'A Receber' : 'Receitas Avulsas', date: p.date, createdAt: p.createdAt,
+          accountId: p.accountId || 'nubank', paymentMethod: p.method, sourceApp: p.sourceApp, status: st
+        });
+        saveAll();
+        refreshView();
+        return { ok: true, mode: 'income', status: st };
+      }
+
+      if (p.isRent) {
+        txs.unshift({
+          id: genId(), desc: p.description.includes('Aluguel') ? p.description : `Aluguel - ${p.description}`,
+          amount: p.amount, type: 'expense', cat: 'Despesas Fixas', date: p.date, createdAt: p.createdAt,
+          accountId: p.accountId || 'nubank', paymentMethod: p.method, sourceApp: p.sourceApp, status: 'pending'
+        });
+        saveAll();
+        refreshView();
+        return { ok: true, mode: 'rent_manual_confirm' };
+      }
+
+      const rec = reconcileFixedBillNotification(p);
+      if (rec) {
+        saveAll();
+        refreshView();
+        return { ok: true, mode: 'fixed_bill_reconciled' };
+      }
+
+      const txId = genId();
+      const cat = 'Despesas Operacionais';
+      txs.unshift({
+        id: txId, desc: p.description, amount: p.amount, type: 'expense', cat,
+        date: p.date, createdAt: p.createdAt, accountId: p.accountId || 'nubank',
+        paymentMethod: p.method, sourceApp: p.sourceApp, status: 'paid'
+      });
+      addTetoCycleExpense({ id: txId, desc: p.description, amount: p.amount, date: p.date, source: 'tx', cat });
+      saveAll();
+      refreshView();
+      return { ok: true, mode: 'expense_paid' };
+    } catch (e) {
+      return { ok: false, reason: 'error' };
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', function () {
+    try {
+      const q = new URLSearchParams(window.location.search || '');
+      const rawText = q.get('rawText') || q.get('notifText') || q.get('texto') || '';
+      const sourceApp = q.get('sourceApp') || q.get('notifSource') || q.get('origem') || '';
+      if (rawText) window.processPaymentNotification(decodeURIComponent(rawText), decodeURIComponent(sourceApp));
+    } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>
