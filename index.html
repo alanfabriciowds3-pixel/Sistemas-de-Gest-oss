@@ -2757,7 +2757,7 @@ window.addEventListener('DOMContentLoaded', load);(function () {
     const isCardBuy = Boolean(cardId) && !isBillPay && (method === 'Crédito' || /\b(credito|crédito|cartao|cartão|parcela|fatura)\b/.test(nTxt));
     const isRent = /\baluguel\b/.test(nTxt);
     const isIncoming = /\b(pix\s*recebido|recebeu|transferencia\s*recebida|transferência\s*recebida|deposito\s*recebido|depósito\s*recebido|entrou\s*r\$|valor\s*recebido)\b/.test(nTxt);
-    const isThirdParty = isIncoming && /\b(terceiro|combinado|acordo|pendente|a\s*receber)\b/.test(nTxt);
+    const isIncoming = /\b(pix\s*recebido|recebeu|te\s+enviou|te\s+creditou|foi\s+creditado|creditado(\s+na\s+(sua\s+)?)?conta|transfer[eê]ncia\s*recebida|dep[oó]sito\s*recebido|entrou\s*r\$|valor\s*recebido|pix\s+na\s+conta)\b/.test(nTxt);
 
     let kind = isIncoming ? 'income' : 'expense';
     if (isBillPay) kind = 'card_payment';
@@ -2789,11 +2789,11 @@ window.addEventListener('DOMContentLoaded', load);(function () {
 
     const inTx = Array.isArray(txs) && txs.some(t => {
       if (!t || Math.abs((Number(t.amount) || 0) - p.amount) >= 0.01) return false;
-      const tNat = t.type === 'income' ? 'income' : 'expense';
+      const tNat = (t.type === 'income' || t.type === 'transfer_in') ? 'income' : 'expense';
       if (tNat !== targetNature && targetNature !== 'card') return false;
       if ((t.accountId || 'nubank') !== (p.accountId || 'nubank')) return false;
       const refMs = t.createdAt ? new Date(t.createdAt).getTime() : (t.date ? new Date(t.date + 'T12:00:00').getTime() : 0);
-  
+        if (!refMs || isNaN(refMs)) return false;
       if (Math.abs(nowMs - refMs) > windowMs) return false;
       return (!t.sourceApp || !p.sourceApp || normTxt(t.sourceApp) !== normTxt(p.sourceApp) || normTxt(t.desc) === pDesc);
     });
