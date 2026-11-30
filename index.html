@@ -2948,7 +2948,12 @@ window.addEventListener('DOMContentLoaded', load);(function () {
       });
       addTetoCycleExpense({ id: txId, desc: p.description, amount: p.amount, date: p.date, source: 'tx', cat });
       saveAll();
-      refreshView();
+      refreshView();      return { ok: true, mode: 'expense' };
+    } catch (e) {
+      return { ok: false, reason: 'error' };
+    }
+  };
+
         window.addEventListener('DOMContentLoaded', function () {
     try {
       const q = new URLSearchParams(window.location.search || '');
