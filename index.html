@@ -2756,8 +2756,8 @@ window.addEventListener('DOMContentLoaded', load);(function () {
     const isBillPay = /\b(pagamento\s*(de\s*)?fatura|fatura\s*paga|pagou\s*(a\s*)?fatura)\b/.test(nTxt);
     const isCardBuy = Boolean(cardId) && !isBillPay && (method === 'Crédito' || /\b(credito|crédito|cartao|cartão|parcela|fatura)\b/.test(nTxt));
     const isRent = /\baluguel\b/.test(nTxt);
-    const isIncoming = /\b(pix\s*recebido|recebeu|transferencia\s*recebida|transferência\s*recebida|deposito\s*recebido|depósito\s*recebido|entrou\s*r\$|valor\s*recebido)\b/.test(nTxt);
-    const isIncoming = /\b(pix\s*recebido|recebeu|te\s+enviou|te\s+creditou|foi\s+creditado|creditado(\s+na\s+(sua\s+)?)?conta|transfer[eê]ncia\s*recebida|dep[oó]sito\s*recebido|entrou\s*r\$|valor\s*recebido|pix\s+na\s+conta)\b/.test(nTxt);
+
+    const isIncoming = /\b(pix\s*(recebido|recebeu)|transferencia\s*(recebida)|transferência\s*(recebida)|deposito\s*(recebido)|depósito\s*(recebido)|recebeu\s*(um\s*)?pix|pix\s*enviou|foi\s*creditad[oa]|creditad[oa]\s*em\s*sua\s*conta)\b/i.test(nTxt);
 
     let kind = isIncoming ? 'income' : 'expense';
     if (isBillPay) kind = 'card_payment';
