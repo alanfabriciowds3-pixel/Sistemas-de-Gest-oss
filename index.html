@@ -2792,7 +2792,7 @@ window.addEventListener('DOMContentLoaded', load);(function () {
       const tNat = (t.type === 'income' || t.type === 'transfer_in') ? 'income' : 'expense';
       if (tNat !== targetNature && targetNature !== 'card') return false;
       if ((t.accountId || 'nubank') !== (p.accountId || 'nubank')) return false;
-      const refMs = t.createdAt ? new Date(t.createdAt).getTime() : (t.date ? new Date(t.date + 'T12:00:00').getTime() : 0);
+      const refMs = t.createdAt ? new Date(t.createdAt).getTime() : (t.date ? new Date(t.date + 'T12:00:00').getTime();
         if (!refMs || isNaN(refMs)) return false;
       if (Math.abs(nowMs - refMs) > windowMs) return false;
       return (!t.sourceApp || !p.sourceApp || normTxt(t.sourceApp) !== normTxt(p.sourceApp) || normTxt(t.desc) === pDesc);
