@@ -2678,7 +2678,7 @@ window.addEventListener('DOMContentLoaded', load);(function () {
     const all = `${nTxt} ${nSrc}`;
     let accountId = null;
     if (/carteira\s*do\s*google|google\s*pay|google\s*wallet|\bgoogle\b/.test(all)) accountId = 'caixa';
-    else if (/caixa\s*economica|cef|caixaaqui/.test(all)) accountId = 'caixa';
+    else if (/\bcaixa\b|caixa\s*economica|cef|caixaaqui/.test(all)) accountId = 'caixa';
     else if (/nubank|\bnu\b|roxinho/.test(all)) accountId = 'nubank';
     else if (/\bc6\b|c6\s*bank/.test(all)) accountId = 'c6';
     else if (/\binter\b|banco\s*inter/.test(all)) accountId = 'inter';
