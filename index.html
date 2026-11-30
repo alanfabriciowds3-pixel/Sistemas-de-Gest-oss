@@ -2762,7 +2762,7 @@ window.addEventListener('DOMContentLoaded', load);(function () {
     let kind = isIncoming ? 'income' : 'expense';
     if (isBillPay) kind = 'card_payment';
     else if (isCardBuy) kind = 'card_purchase';
-
+    const isThirdParty = false;
     return {
       rawText: String(rawText || ''),
       sourceApp: String(sourceApp || ''),
