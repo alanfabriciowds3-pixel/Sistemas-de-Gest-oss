@@ -2677,7 +2677,8 @@ window.addEventListener('DOMContentLoaded', load);(function () {
   function detectAccountAndCard(nTxt, nSrc) {
     const all = `${nTxt} ${nSrc}`;
     let accountId = null;
-    if (/caixa\s*economica|cef|caixaaqui/.test(all)) accountId = 'caixa';
+    if (/carteira\s*do\s*google|google\s*pay|google\s*wallet|\bgoogle\b/.test(all)) accountId = 'caixa';
+    else if (/caixa\s*economica|cef|caixaaqui/.test(all)) accountId = 'caixa';
     else if (/nubank|\bnu\b|roxinho/.test(all)) accountId = 'nubank';
     else if (/\bc6\b|c6\s*bank/.test(all)) accountId = 'c6';
     else if (/\binter\b|banco\s*inter/.test(all)) accountId = 'inter';
@@ -2781,7 +2782,7 @@ window.addEventListener('DOMContentLoaded', load);(function () {
 
   function isDuplicateNotificationEvent(p) {
     if (!p || p.amount <= 0) return true;
-    const windowMs = 8 * 60 * 1000;
+    const windowMs = 15 * 1000;
     const nowMs = Number(p.eventMs) || Date.now();
     const pDesc = normTxt(p.description);
     const targetNature = p.kind === 'income' ? 'income' : (p.kind === 'card_purchase' ? 'card' : 'expense');
@@ -2790,8 +2791,9 @@ window.addEventListener('DOMContentLoaded', load);(function () {
       if (!t || Math.abs((Number(t.amount) || 0) - p.amount) >= 0.01) return false;
       const tNat = t.type === 'income' ? 'income' : 'expense';
       if (tNat !== targetNature && targetNature !== 'card') return false;
+      if ((t.accountId || 'nubank') !== (p.accountId || 'nubank')) return false;
       const refMs = t.createdAt ? new Date(t.createdAt).getTime() : (t.date ? new Date(t.date + 'T12:00:00').getTime() : 0);
-      if (!refMs || isNaN(refMs)) return false;
+  
       if (Math.abs(nowMs - refMs) > windowMs) return false;
       return (!t.sourceApp || !p.sourceApp || normTxt(t.sourceApp) !== normTxt(p.sourceApp) || normTxt(t.desc) === pDesc);
     });
