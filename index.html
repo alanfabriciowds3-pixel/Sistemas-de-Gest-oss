@@ -2960,12 +2960,6 @@ window.addEventListener('DOMContentLoaded', load);(function () {
     } catch (e) {}
   });
 
-      const q = new URLSearchParams(window.location.search || '');
-      const rawText = q.get('rawText') || q.get('notifText') || q.get('texto') || '';
-      const sourceApp = q.get('sourceApp') || q.get('notifSource') || q.get('origem') || '';
-      if (rawText) window.processPaymentNotification(decodeURIComponent(rawText), decodeURIComponent(sourceApp));
-    } catch (e) {}
-  });
 })();
 </script>
 </body>
