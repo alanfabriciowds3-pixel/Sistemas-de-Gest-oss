@@ -5879,3 +5879,43 @@ html,body{overscroll-behavior-y:contain}
   ligar();
 })();
 </script>
+<!-- ===== TAXONOMIA ENXUTA · 30 → 18, bloco único ===== -->
+<script>
+(function(){
+'use strict';
+if(window.__TAX) return; window.__TAX=1;
+
+/* 1. as listas oficiais (18) */
+window.CATS_RECEITA = ['Vendas','Serviços','Outras Receitas'];
+window.CATS_NEGOCIO = ['Fornecedores','Logística','Operação','Impostos','Marketing','Pró-labore'];
+window.CATS_PESSOAL = ['Gastos do dia','Mercado','Despesas Fixas','Transporte','Lazer'];
+window.CATS_NEUTRAS = ['Transferência','Ajuste','Aporte','Resgate'];
+
+/* 2. o seletor: acrescenta apenas o grupo Internas */
+var _at = window.atualizarCategorias;
+if(typeof _at === 'function' && !_at.__tax){
+  window.atualizarCategorias = function(){
+    try{ _at.apply(this, arguments); }catch(e){}
+    try{
+      var s = document.getElementById('fCat');
+      if(!s) return;
+      if((document.getElementById('fType')||{}).value === 'income') return;
+      for(var i=0;i<s.children.length;i++){ if(s.children[i].label === 'Internas') return; }
+      var og = document.createElement('optgroup');
+      og.label = 'Internas';
+      window.CATS_NEUTRAS.forEach(function(c){
+        var o = document.createElement('option');
+        o.value = c; o.textContent = c;
+        og.appendChild(o);
+      });
+      s.appendChild(og);
+    }catch(e){}
+  };
+  window.atualizarCategorias.__tax = 1;
+}
+
+try{ atualizarCategorias(); }catch(e){}
+})();
+</script>
+
+
