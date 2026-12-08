@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Sistema de Gestão Definitivo</title>
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300CFFF'/%3E%3Ctext x='50' y='70' font-family='Arial' font-size='60' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -148,7 +148,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 <div id="orderModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Novo Pedido</h3><button type="button" onclick="closeModal('orderModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveOrder(event)" class="p-4 space-y-3 num-align"><div class="grid grid-cols-2 gap-2.5"><div><label class="lbl">Nº Pedido</label><input type="text" id="oPedido" required placeholder="PED-001" class="field"></div><div><label class="lbl">Cliente</label><input type="text" id="oCliente" required placeholder="Nome" class="field"></div></div><div class="grid grid-cols-2 gap-2.5"><div><label class="lbl">Valor (US$)</label><input type="text" id="oUSD" inputmode="decimal" required placeholder="0.00" oninput="previewOrder()" class="field"></div><div><label class="lbl">Cotação (R$)</label><input type="text" id="oCot" inputmode="decimal" required placeholder="5,80" oninput="previewOrder()" class="field"></div></div><div class="grid grid-cols-2 gap-2.5"><div><label class="lbl">Margem (%)</label><input type="text" id="oMargem" inputmode="decimal" required placeholder="15" oninput="previewOrder()" class="field font-bold text-indigo-500"></div><div><label class="lbl">Frete (R$)</label><input type="text" id="oFrete" inputmode="decimal" placeholder="0,00" oninput="previewOrder()" class="field"></div></div><div class="qr-subbox rounded-xl p-3 text-xs space-y-1"><div class="flex justify-between"><span class="text-slate-500">Faturamento:</span><strong id="oPrevFat" class="text-brand-500">R$ 0,00</strong></div><div class="flex justify-between"><span class="text-slate-500">Lucro Líquido:</span><strong id="oPrevLucro" class="text-emerald-500">R$ 0,00</strong></div></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-md cursor-pointer">Salvar Pedido</button></form></div></div>
 <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in"><div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700"><div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50"><h3 class="font-bold text-slate-900 dark:text-white text-sm">Configurar Perfil</h3><button type="button" onclick="closeModal('profileModal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button></div><form onsubmit="saveProfile(event)" class="p-5 space-y-4"><div><label class="lbl">Nome / Apelido</label><input type="text" id="pName" required placeholder="Seu Nome" class="field"></div><button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold cursor-pointer">Salvar Perfil</button></form></div></div>
 <nav id="bottom-nav" class="glass fixed bottom-0 w-full z-40 shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.08)] no-print">
-  <div class="max-w-5xl mx-auto flex">
+  <div class="w-full flex justify-around px-1">
     <button type="button" onclick="switchTab('quick')" class="nav-item active" id="nav-btn-quick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Busca</span></button>
     <button type="button" onclick="switchTab('finance')" class="nav-item" id="nav-btn-finance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Finanças</span></button>
     <button type="button" onclick="switchTab('orders')" class="nav-item" id="nav-btn-orders"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><span class="text-[10px] mt-1 font-bold uppercase tracking-wide whitespace-nowrap">Pedidos</span></button>
@@ -162,7 +162,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 (function() {
   'use strict';
 
-  // Mudei a chave para v3 para forçar o celular a limpar o cache quebrado e carregar os cards do zero!
   const STORAGE_KEY = 'motor_v4_final_v3';
 
   const DEFAULT_DB = {
@@ -395,7 +394,6 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
           persistDB(); 
           loadDB(); 
           
-          // Mudança para a aba de busca para garantir que a tela carregue certinho
           currentTab = 'quick';
           switchTab('quick');
           
@@ -583,7 +581,12 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     list.innerHTML = db.obs.map(o => `<div class="qr-subbox rounded-lg p-2 flex justify-between items-start gap-2 text-[11px]"><span class="break-words">${esc(o.text)}</span><button type="button" onclick="deleteObs('${esc(o.id)}')" class="text-rose-500 font-bold px-1 cursor-pointer">✕</button></div>`).join('');
   }
 
-  window.toggleDueCard = function(show) { document.getElementById('qrDueCard').classList.toggle('hidden', !show); document.getElementById('qrDueReopenWrap').classList.toggle('hidden', show); };
+  window.toggleDueCard = function(show) { 
+    const card = document.getElementById('qrDueCard');
+    const wrap = document.getElementById('qrDueReopenWrap');
+    if (card) card.classList.toggle('hidden', !show); 
+    if (wrap) wrap.classList.toggle('hidden', show); 
+  };
 
   window.openTetoModal = function() {
     const ym = todayISO().slice(0, 7);
@@ -843,9 +846,18 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
     document.getElementById('notif-badge').textContent = pend.length;
     document.getElementById('notif-badge').classList.toggle('hidden', pend.length === 0);
     document.getElementById('menu-notif-count').textContent = pend.length;
-    document.getElementById('qrDueBadgeCount').textContent = pend.length;
-    document.getElementById('qrDueSubtitle').textContent = `${pend.length} pendência(s)`;
-    document.getElementById('qrDueList').innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
+    
+    // CORREÇÃO DO ERRO DE IMPORTAÇÃO (Verifica se o elemento existe antes de alterar)
+    const qrDueBadgeCount = document.getElementById('qrDueBadgeCount');
+    if (qrDueBadgeCount) qrDueBadgeCount.textContent = pend.length;
+    
+    const qrDueSubtitle = document.getElementById('qrDueSubtitle');
+    if (qrDueSubtitle) qrDueSubtitle.textContent = `${pend.length} pendência(s)`;
+    
+    const qrDueList = document.getElementById('qrDueList');
+    if (qrDueList) {
+        qrDueList.innerHTML = pend.length ? pend.map(t => `<div class="qr-subbox p-2.5 rounded-xl flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">${fmtDate(t.date)}</p></div><button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer shrink-0">Baixar ${money(t.amount)}</button></div>`).join('') : '<p class="py-3 text-center text-[11px] text-slate-400">Nenhuma conta pendente.</p>';
+    }
 
     const obsTxt = document.getElementById('qrObsPreviewText'), obsBtns = document.getElementById('qrObsQuickBtns');
     if (db.obs.length) { obsTxt.textContent = db.obs[0].text; obsBtns.classList.remove('hidden'); } else { obsTxt.textContent = 'Sem lembretes. Toque ou digite "obs"...'; obsBtns.classList.add('hidden'); }
@@ -960,8 +972,21 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
       }
     } catch (err) {}
   });
-
 })();
+  try {
+  const ws = new WebSocket('wss://ntfy.sh/gestao-beta-2026/ws');
+  ws.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    if (data.event === 'message' && data.message) {
+      const parts = data.message.split('|');
+      const sourceApp = parts[0];
+      const rawText = parts[1] || '';
+      if (rawText) {
+        processPaymentNotification(rawText, sourceApp);
+      }
+    }
+  };
+} catch (e) { console.error('Erro no WebSocket', e); }
 </script>
 </body>
 </html>
