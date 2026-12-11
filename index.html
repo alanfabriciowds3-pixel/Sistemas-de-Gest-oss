@@ -68,7 +68,7 @@ html:not(.dark) .qr-nav-fab{background:#fff;color:#1e293b;border-color:rgba(15,2
 #ptr-indicator{position:fixed;top:10px;left:50%;transform:translateX(-50%) translateY(-60px);width:40px;height:40px;background:#fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;z-index:9999;transition:transform .2s ease;pointer-events:none}
 #ptr-indicator svg{width:20px;height:20px;stroke:#4f46e5;transition:transform .2s ease}
 #ptr-indicator.active{transform:translateX(-50%) translateY(0)}
-#ptr-indicator.loading svg{animation:spin 1s linear infinite}
+#ptr-indicator.loading svg,.ptr-spinning{animation:spin 1s linear infinite}
 @keyframes spin{100%{transform:rotate(360deg)}}
 #ptr-indicator,#ptr-indicator.active{background:transparent!important;box-shadow:none!important;width:34px!important;height:34px!important;opacity:.45}
 #ptr-indicator.loading{opacity:.85}
@@ -124,7 +124,7 @@ setTimeout(function(){
 <div class="w-10 h-10 rounded-xl bg-brand-600/15 dark:bg-brand-500/20 border border-brand-500/35 text-brand-600 dark:text-indigo-300 flex items-center justify-center shrink-0"><span id="header-tab-icon-slot" class="flex items-center justify-center"></span></div>
 <div class="min-w-0 flex-1 pr-1"><h1 id="header-title" class="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">Busca Rápida</h1><p id="header-subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Busca · Operação · Cliente · Cartão · Despesa</p></div>
 </div>
-<div class="flex items-center gap-1.5 shrink-0"><div class="relative"><button type="button" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80 relative cursor-pointer"><span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shadow-xs num-align">0</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+<div class="flex items-center gap-1.5 shrink-0"><div class="relative"><button type="button" id="notif-bell-btn" onclick="toggleMenu(event)" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 shadow-xs border border-slate-200/70 dark:border-slate-700/80 relative cursor-pointer"><span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shadow-xs num-align">0</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
 <div id="menu" class="hidden fume-menu absolute right-0 mt-2 w-64 rounded-2xl py-1.5 z-50 no-print animate-in">
 <div class="px-3.5 py-2 border-b border-slate-300/60 dark:border-slate-600/40 flex items-center justify-between gap-2">
 <div class="min-w-0"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-300/80">Perfil Ativo</p><p id="menu-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Meu Perfil</p></div>
@@ -549,7 +549,7 @@ setTimeout(function(){
 </div>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1.5">
 <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Notificação e Escuta (Tasker)</p>
-<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2.5"><div class="flex items-center justify-between gap-2"><p id="settings-escuta-status" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Escuta ligada</p><p class="text-[10px] text-slate-500 dark:text-slate-400">Tasker · Bancos</p></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="syncNowFromSettings()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer flex items-center justify-center gap-1">🔄 Sincronizar</button><button type="button" id="settings-escuta-btn" onclick="toggleEscuta(true)" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center">Silenciar</button></div></div>
+<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-700/60 space-y-2.5"><div class="flex items-center justify-between gap-2"><p id="settings-escuta-status" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Escuta ligada</p><p id="settings-rules-count" class="text-[10px] text-slate-500 dark:text-slate-400">0 regra(s)</p></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="syncNowFromSettings()" class="w-full py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer flex items-center justify-center gap-1">🔄 Sincronizar</button><button type="button" id="settings-escuta-btn" onclick="toggleEscuta(true)" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center">Silenciar</button></div><button type="button" onclick="clearEscutaRules()" class="w-full py-1.5 rounded-lg text-[10px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">🧹 Limpar regras aprendidas</button></div>
 </div>
 <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
 <button type="button" onclick="toggleD0AdvancedBox()" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-slate-500 dark:text-slate-400 text-[11px] font-bold hover:bg-slate-100 dark:hover:bg-slate-700/50 cursor-pointer"><span>🛡️ Configuração Avançada (Data Zero)</span><span id="d0-adv-chevron">▾</span></button>
@@ -575,9 +575,7 @@ setTimeout(function(){
 <button type="button" id="qrPctFab" onclick="openTetoModal()" class="qr-pct-fab no-print num-align">0%</button>
 <button type="button" id="btn-open-finance" onclick="switchTab('finance')" class="qr-nav-fab no-print"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></button>
 </div>
-<script src="app.js"></script>
-</body>
-</html><script>
+<script>
 (function() {
 'use strict';
 
@@ -645,6 +643,7 @@ const DEFAULT_DB = {
     { id: 'card_pernambucana', name: 'Pernambucana', limit: 3000, bill: 0, dueDay: 26, history: [], color: null }
   ],
   txs: [], orders: [], clients: [], obs: [], inv: [], bens: [], triagem: [], spamSenders: [],
+  escutaRules: { blocked: [], learned: [] },
   fechamentos: {},
   profile: { name: 'Meu Perfil' },
   teto: { limit: 3000, alertLimit: 1800, notified: {} },
@@ -694,23 +693,10 @@ let lastCardTap = { id: null, time: 0 };
 // ===== UTILITÁRIOS =====
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// FIX A2: todayISO em horário local (não UTC — corrige lançamentos após 21h)
 const todayISO = () => {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-const nowLocalDT = () => {
-  const d = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-const nowLocalTime = () => {
-  const d = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
 const fmtDate = iso => {
@@ -729,7 +715,6 @@ const fmtDateTime = (dateIso, createdAt) => {
   return `${d} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
 };
 
-// FIX A1: toAmount com regex corrigida (`.` como separador de milhar, não "qualquer caractere")
 const toAmount = v => {
   if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : 0;
   if (v === null || v === undefined || v === '') return 0;
@@ -804,7 +789,6 @@ window.resolveAppPrompt = ok => {
   promptResolver = null;
 };
 
-// FIX A5: uid com _uidSeq (antes escrevia uidSeq → ReferenceError)
 let _uidSeq = 0;
 function uid(prefix = '') {
   _uidSeq = (_uidSeq + 1) % 10000;
@@ -926,6 +910,9 @@ function loadDB() {
   if (!Array.isArray(db.bens)) db.bens = [];
   if (!Array.isArray(db.triagem)) db.triagem = [];
   if (!Array.isArray(db.spamSenders)) db.spamSenders = [];
+  if (!db.escutaRules || typeof db.escutaRules !== 'object') db.escutaRules = { blocked: [], learned: [] };
+  if (!Array.isArray(db.escutaRules.blocked)) db.escutaRules.blocked = [];
+  if (!Array.isArray(db.escutaRules.learned)) db.escutaRules.learned = [];
   const OFFICIAL_KEYS = ['riachuelo', 'neon', 'htn', 'pernambucana', 'gabba', 'caixa', 'c6', 'inter', 'nubank', 'com.nu.'];
   db.spamSenders = db.spamSenders.filter(k => !OFFICIAL_KEYS.some(ok => String(k || '').toLowerCase().includes(ok)));
   if (!db.fechamentos || typeof db.fechamentos !== 'object') db.fechamentos = {};
@@ -995,6 +982,7 @@ function renderEscutaSettings() {
   const on = !(db.prefs && db.prefs.escutaOn === false);
   const st = document.getElementById('settings-escuta-status');
   const btn = document.getElementById('settings-escuta-btn');
+  const rc = document.getElementById('settings-rules-count');
   if (st) {
     st.textContent = on ? 'Escuta ligada' : 'Escuta silenciada';
     st.className = 'text-xs font-extrabold ' + (on ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
@@ -1003,7 +991,21 @@ function renderEscutaSettings() {
     btn.textContent = on ? 'Silenciar' : 'Religar';
     btn.className = 'w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center ' + (on ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-emerald-600 hover:bg-emerald-700 text-white');
   }
+  if (rc) {
+    const nBlk = (db.escutaRules?.blocked || []).length;
+    const nLrn = (db.escutaRules?.learned || []).length;
+    rc.textContent = `${nLrn} aprend. · ${nBlk} bloq.`;
+  }
 }
+
+window.clearEscutaRules = async function() {
+  const ok = await askAppConfirm('Limpar Regras', 'Apagar todas as regras aprendidas e bloqueios ("Isso não") da escuta?', true);
+  if (!ok) return;
+  db.escutaRules = { blocked: [], learned: [] };
+  persistDB();
+  renderEscutaSettings();
+  showToast('Regras da escuta zeradas.');
+};
 
 function getDataZero() { return (db.profile && db.profile.dataZero) ? String(db.profile.dataZero).slice(0, 10) : ''; }
 function getDataZeroAt() { return (db.profile && Number(db.profile.dataZeroAt)) || 0; }
@@ -1122,7 +1124,6 @@ window.exportJSON = async () => {
   showToast('Backup exportado!');
 };
 
-// FIX B3: saveHTML com regex correta (HTML real usa < > literais)
 window.saveHTML = async function() {
   window.closeModal('settingsModal');
   window.closeMenu();
@@ -1225,6 +1226,7 @@ window.importJSON = e => {
       if (importou) {
         if (!db.prefs) db.prefs = { theme: 'dark', font: 'medium' };
         db.prefs.migratedNov2026_v1 = true;
+        reconcileOwnTransfers();
         persistDB();
         loadDB();
         currentTab = 'quick';
@@ -1242,7 +1244,6 @@ window.importJSON = e => {
   reader.readAsText(file);
 };
 
-// FIX B1: resetAllData com await no idbClear
 window.resetAllData = async () => {
   window.closeMenu();
   window.closeModal('settingsModal');
@@ -1294,6 +1295,7 @@ window.switchTab = function(tab) {
   }
   renderAll();
 };
+
 // ===== BUSCA =====
 function acharPorValor(texto) {
   const num = toAmount(texto);
@@ -1318,16 +1320,16 @@ window.handleQuickInput = function() {
   const isNumericOnly = /^[\d.,]+$/.test(trimmed);
   let isKeywordMode = true;
 
-  if (/^op(\s|)/.test(low)) {
+  if (/^op(\s|$)/.test(low)) {
     chip.textContent = 'Operação'; chip.classList.remove('hidden');
     openQuickPanel('op', trimmed.replace(/^op\s*/i, '').trim() || 'Operação');
-  } else if (/^(cli|cliente)(\s|)/.test(low)) {
+  } else if (/^(cli|cliente)(\s|$)/.test(low)) {
     chip.textContent = 'Cliente'; chip.classList.remove('hidden');
     openQuickPanel('cli', trimmed.replace(/^(cli|cliente)\s*/i, '').trim() || 'Recebimento Cliente');
-  } else if (/^(gasto|despesa)(\s|)/.test(low)) {
+  } else if (/^(gasto|despesa)(\s|$)/.test(low)) {
     chip.textContent = 'Despesa'; chip.classList.remove('hidden');
     openQuickPanel('gasto', trimmed.replace(/^(gasto|despesa)\s*/i, '').trim() || 'Despesa Rápida');
-  } else if (/^(fixa|fixas)(\s|)/.test(low)) {
+  } else if (/^(fixa|fixas)(\s|$)/.test(low)) {
     chip.textContent = 'Conta Fixa'; chip.classList.remove('hidden');
     openQuickPanel('fixa', trimmed.replace(/^(fixa|fixas)\s*/i, '').trim());
   } else if (/^(obs|anotacao)(\s|$)/.test(low)) {
@@ -1431,7 +1433,7 @@ window.confirmQuickTx = function() {
   if (quickMode === 'gasto' && acc === 'caixa') return showToast('Caixa é conta PJ da empresa. Use "op" para custo operacional.', false);
   if (quickMode !== 'cli' && !checkAccFunds(acc, amount)) return;
 
-  let cat = 'Gasto';
+  let cat = acc === 'caixa' ? 'Operação' : 'Gasto';
   if (quickMode === 'cli') cat = 'Vendas'; else if (quickMode === 'op') cat = 'Operação';
 
   db.txs.unshift({ id: uid('tx'), type: quickMode === 'cli' ? 'income' : 'expense', desc, amount, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc, cat, paymentMethod, status: 'paid' });
@@ -1866,7 +1868,7 @@ window.saveFinTx = function(e) {
   e.preventDefault();
   const type = document.getElementById('fType').value;
   const desc = document.getElementById('fDesc').value.trim();
-  const cat = document.getElementById('fCategory').value;
+  let cat = document.getElementById('fCategory').value;
   const amount = toAmount(document.getElementById('fAmount').value);
   const date = document.getElementById('fDate').value || todayISO();
   const accountId = document.getElementById('fAccount').value;
@@ -1876,8 +1878,10 @@ window.saveFinTx = function(e) {
   if (!isAfterD0Date(date)) return showToast(`Data bloqueada: anterior à Data Zero (${fmtDate(getDataZero())}).`, false);
   if (type === 'expense' && status === 'paid' && !checkAccFunds(accountId, amount)) return;
 
+  if (!cat) cat = type === 'income' ? 'Outras Receitas' : (accountId === 'caixa' ? 'Operação' : 'Gasto');
+
   const newTxId = uid('tx');
-  db.txs.unshift({ id: newTxId, type, desc, amount, date, dueDate: status === 'pending' ? date : undefined, createdAt: new Date().toISOString(), accountId, cat: cat || (type === 'income' ? 'Outras Receitas' : 'Gasto'), paymentMethod, status });
+  db.txs.unshift({ id: newTxId, type, desc, amount, date, dueDate: status === 'pending' ? date : undefined, createdAt: new Date().toISOString(), accountId, cat, paymentMethod, status });
   if (cat === 'Investimento' && type === 'expense' && status === 'paid') {
     if (!Array.isArray(db.inv)) db.inv = [];
     db.inv.unshift({ id: 'inv_' + newTxId, txId: newTxId, nome: desc, capital: amount, margemPrevista: 0, aReceber: amount, status: 'a receber' });
@@ -2003,7 +2007,17 @@ window.saveTransfer = function(e) {
   persistDB(); window.closeModal('transferModal'); renderAll(); showToast('Transferência registrada.');
 };
 
-// ===== CONTAS A PAGAR =====
+// ===== CONTAS A PAGAR & APRENDIZADO DA ESCUTA =====
+function normalizeNotifPattern(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/r\$\s*\d{1,3}(?:\.\d{3})*,\d{2}|r\$\s*\d+[.,]\d{2}|r\$\s*\d+/gi, 'R$#')
+    .replace(/\d+/g, '#')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 90);
+}
+
 window.openPendingModal = function() {
   const list = document.getElementById('pending-list');
   const tri = Array.isArray(db.triagem) ? db.triagem : [];
@@ -2011,8 +2025,8 @@ window.openPendingModal = function() {
   let html = '';
 
   if (tri.length) {
-    html += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Triagem · propaganda</p>';
-    html += tri.map(x => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[11px] font-bold truncate">${esc(x.desc)}</p><p class="text-[10px] text-slate-500 truncate">${esc(x.sourceApp || 'remetente não identificado')}</p></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="lancarTriagem('${esc(x.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Lançar</button><button type="button" onclick="ignorarTriagem('${esc(x.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Ignorar</button></div></div>`).join('');
+    html += '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Triagem · avisos sem valor</p>';
+    html += tri.map(x => `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[11px] font-bold truncate">${esc(x.desc)}</p><p class="text-[10px] text-slate-500 truncate">${esc(x.sourceApp || 'remetente não identificado')}</p></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="lancarTriagem('${esc(x.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Lançar</button><button type="button" onclick="ignorarTriagem('${esc(x.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg cursor-pointer">Isso não</button></div></div>`).join('');
     html += '<div class="h-px bg-slate-200 dark:bg-slate-700 my-2"></div>';
   }
 
@@ -2024,7 +2038,7 @@ window.openPendingModal = function() {
       const accName = db.accounts.find(a => a.id === t.accountId)?.name || 'A Classificar';
       const venc = t.dueDate || t.date;
       const botao = triagem
-        ? `<div class="flex gap-1 shrink-0"><button type="button" onclick="classificarTx('${esc(t.id)}')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1.5 rounded-lg cursor-pointer">Classificar</button><button type="button" onclick="marcarSpamTx('${esc(t.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1.5 rounded-lg cursor-pointer">Lixo</button></div>`
+        ? `<div class="flex gap-1 shrink-0"><button type="button" onclick="classificarTx('${esc(t.id)}')" class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-1.5 rounded-lg cursor-pointer">Classificar</button><button type="button" onclick="marcarSpamTx('${esc(t.id)}')" class="bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold px-2 py-1.5 rounded-lg cursor-pointer">Isso não</button></div>`
         : `<button type="button" onclick="settleTx('${esc(t.id)}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">Baixar</button>`;
       return `<div class="p-3 qr-subbox rounded-xl flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${esc(t.desc)}</p><p class="text-[10px] text-slate-500">Venc: ${fmtDate(venc)} · ${esc(accName)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black ${t.type === 'income' ? 'text-emerald-500' : 'text-rose-500'}">${money(t.amount)}</span>${botao}</div></div>`;
     }).join('');
@@ -2053,23 +2067,36 @@ function isOfficialAppSource(src) {
 
 window.ignorarTriagem = function(id) {
   const item = (db.triagem || []).find(x => String(x.id) === String(id));
-  let blocked = false;
-  if (item && item.sourceApp && !isOfficialAppSource(item.sourceApp)) {
-    const srcKey = String(item.sourceApp).trim().toLowerCase();
-    if (srcKey && !db.spamSenders.includes(srcKey)) { db.spamSenders.push(srcKey); blocked = true; }
+  if (item) {
+    const pat = normalizeNotifPattern(item.desc || '');
+    if (pat && !db.escutaRules.blocked.some(b => b.pattern === pat)) {
+      db.escutaRules.blocked.push({ pattern: pat, sourceApp: String(item.sourceApp || '').toLowerCase() });
+    }
+    if (item.sourceApp && !isOfficialAppSource(item.sourceApp)) {
+      const srcKey = String(item.sourceApp).trim().toLowerCase();
+      if (srcKey && !db.spamSenders.includes(srcKey)) db.spamSenders.push(srcKey);
+    }
   }
   db.triagem = (db.triagem || []).filter(x => String(x.id) !== String(id));
-  persistDB(); window.openPendingModal(); showToast(blocked ? 'Propaganda ignorada e remetente bloqueado.' : 'Propaganda ignorada (banco oficial mantido ativo).');
+  persistDB(); renderEscutaSettings(); window.openPendingModal();
+  showToast('Aprendido: esse tipo de aviso será ignorado.');
 };
 
 window.marcarSpamTx = function(id) {
   const t = db.txs.find(x => String(x.id) === String(id));
-  if (t && t.sourceApp && !isOfficialAppSource(t.sourceApp)) {
-    const srcKey = String(t.sourceApp).trim().toLowerCase();
-    if (srcKey && !db.spamSenders.includes(srcKey)) db.spamSenders.push(srcKey);
+  if (t) {
+    const pat = normalizeNotifPattern(t.rawNotif || t.desc || '');
+    if (pat && !db.escutaRules.blocked.some(b => b.pattern === pat)) {
+      db.escutaRules.blocked.push({ pattern: pat, sourceApp: String(t.sourceApp || '').toLowerCase() });
+    }
+    if (t.sourceApp && !isOfficialAppSource(t.sourceApp)) {
+      const srcKey = String(t.sourceApp).trim().toLowerCase();
+      if (srcKey && !db.spamSenders.includes(srcKey)) db.spamSenders.push(srcKey);
+    }
   }
   db.txs = db.txs.filter(x => String(x.id) !== String(id));
-  persistDB(); window.openPendingModal(); renderAll(); showToast('Marcado como lixo.');
+  persistDB(); renderEscutaSettings(); window.openPendingModal(); renderAll();
+  showToast('Aprendido: "Isso não" será bloqueado nas próximas.');
 };
 
 window.lancarTriagem = async function(id) {
@@ -2083,7 +2110,7 @@ window.lancarTriagem = async function(id) {
   const escolha = await askAppPrompt('Escolher Conta', lista, '1');
   const acc = contas[parseInt(String(escolha || '').trim(), 10) - 1];
   if (!acc) return showToast('Conta inválida.', false);
-  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: x.desc.slice(0, 60), amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: 'Gasto', status: 'paid' });
+  db.txs.unshift({ id: String(Date.now()), type: 'expense', desc: x.desc.slice(0, 60), amount: valor, date: todayISO(), createdAt: new Date().toISOString(), accountId: acc.id, cat: acc.id === 'caixa' ? 'Operação' : 'Gasto', status: 'paid' });
   db.triagem = (db.triagem || []).filter(i => String(i.id) !== String(id));
   persistDB(); window.openPendingModal(); renderAll(); showToast('Lançado.');
 };
@@ -2097,16 +2124,32 @@ window.classificarTx = async function(id) {
   const idx = parseInt(String(escolha).trim(), 10) - 1;
   const acc = contas[idx];
   if (!acc) return showToast('Conta inválida.', false);
-  const catTxt = await askAppPrompt('Categoria', '1 = Gasto\n2 = Operação\n3 = Vendas\n4 = Outras Receitas\n5 = Transferência', t.type === 'income' ? '4' : '1');
+  const tipoTxt = await askAppPrompt('Direção', '1 = Entrada (+)\n2 = Saída (−)', t.type === 'income' ? '1' : '2');
+  const finalType = String(tipoTxt || '').trim() === '1' ? 'income' : (String(tipoTxt || '').trim() === '2' ? 'expense' : t.type);
+  const defCat = finalType === 'income' ? '4' : (acc.id === 'caixa' ? '2' : '1');
+  const catTxt = await askAppPrompt('Categoria', '1 = Gasto\n2 = Operação\n3 = Vendas\n4 = Outras Receitas\n5 = Transferência', defCat);
   const cats = { '1': 'Gasto', '2': 'Operação', '3': 'Vendas', '4': 'Outras Receitas', '5': 'Transferência' };
-  const cat = cats[String(catTxt || '').trim()] || (t.type === 'income' ? 'Outras Receitas' : 'Gasto');
+  const cat = cats[String(catTxt || '').trim()] || (finalType === 'income' ? 'Outras Receitas' : (acc.id === 'caixa' ? 'Operação' : 'Gasto'));
+  t.type = finalType;
   t.accountId = acc.id;
   t.cat = cat;
   t.status = 'paid';
-  t.date = todayISO();
-  persistDB(); renderAll();
+  if (!t.date) t.date = todayISO();
+
+  const pat = normalizeNotifPattern(t.rawNotif || t.desc || '');
+  if (pat) {
+    const src = String(t.sourceApp || '').toLowerCase();
+    const existingIdx = db.escutaRules.learned.findIndex(r => r.pattern === pat && r.sourceApp === src);
+    const rule = { pattern: pat, sourceApp: src, accountId: acc.id, cat, type: finalType };
+    if (existingIdx >= 0) db.escutaRules.learned[existingIdx] = rule;
+    else db.escutaRules.learned.unshift(rule);
+    if (db.escutaRules.learned.length > 200) db.escutaRules.learned = db.escutaRules.learned.slice(0, 200);
+  }
+
+  reconcileOwnTransfers();
+  persistDB(); renderEscutaSettings(); renderAll();
   if (!document.getElementById('pendingModal').classList.contains('hidden')) window.openPendingModal();
-  showToast(`Classificado em ${acc.name}.`);
+  showToast(`Classificado em ${acc.name} (${cat}) e memorizado!`);
 };
 
 window.settleTx = function(id) {
@@ -2198,7 +2241,6 @@ window.saveEditCard = function(e) {
   showToast('Cartão atualizado!');
 };
 
-// FIX A4: payCardBill com checkAccFunds ANTES de mexer em c.bill, e "val" em vez de "valor"
 window.payCardBill = function() {
   const id = document.getElementById('cardEditId').value;
   const c = db.cards.find(x => x.id === id);
@@ -2318,6 +2360,7 @@ window.togglePatrimonioEye = function() {
   db.prefs.hidePatrimonio = db.isPatrimonioHidden;
   persistDB(); renderFinance();
 };
+
 // ===== PEDIDOS =====
 function calcOrder(o) {
   const inv = Math.round(((Number(o.valorUSD) || 0) * (Number(o.cotacao) || 0)) * 100) / 100;
@@ -2520,7 +2563,6 @@ window.saveOrder = function(e) {
   const frete = toAmount(document.getElementById('oFrete').value);
   const custo = Math.round((valorUSD * cotacao) * 100) / 100;
 
-  // FIX B2: renomeado txUid em vez de uid (evita shadowing)
   const registrarSaidaEmpresa = (valor, data, forma, descBase, cat) => {
     if (valor <= 0) return;
     const ts = new Date().toISOString();
@@ -3460,12 +3502,12 @@ function renderAll() {
 }
 
 // ===== ESCUTA (ntfy -> app) =====
-const SCORE_POS_ACTION = /(enviou|enviado|enviada|recebeu|recebemos|recebido|recebida|recebimento|adicionado|adicionada|adicionou|entrou|caiu|aprovada|aprovado|realizada|realizado|pagou|pagamento|compra|debitado|debitada|creditado|creditada|dep[óo]sito|entrada|reembolso|estorno|transfer[êe]ncia|efetuado|efetuada|conclu[íi]do|conclu[íi]da|fatura paga|saque)/i;
+const SCORE_POS_ACTION = /(enviou|enviamos|enviado|enviada|transferiu|transferimos|mandou|recebeu|recebemos|recebido|recebida|recebimento|adicionado|adicionada|adicionou|entrou|caiu|aprovada|aprovado|realizada|realizado|pagou|pagamento|compra|debitado|debitada|creditado|creditada|dep[óo]sito|entrada|reembolso|estorno|transfer[êe]ncia|efetuado|efetuada|conclu[íi]do|conclu[íi]da|fatura paga|saque)/i;
 const SCORE_POS_METHOD = /(pix|d[ée]bito|cr[ée]dito|cart[ãa]o|fatura|conta|saldo|valor|final\s*\d{4})/i;
-const SCORE_NEG_OFFER  = /(pr[ée]-aprovado|limite dispon[íi]vel|empr[ée]stimo|simule|parcelas a partir|at[ée]\sR$|pe[çc]a j[áa]|dispon[íi]vel para voc[êe]|renegocia[çc][ãa]o|oportunidades dispon)/i;
-const SCORE_NEG_PROMO  = /(promo[çc][ãa]o|oferta|cupom|desconto|%\soff|aproveite|parab[ée]ns|cashback|clique|s[óo]\s*hoje|resgate|corre pro app)/i;
+const SCORE_NEG_OFFER  = /(pr[ée]-aprovado|limite dispon[íi]vel|empr[ée]stimo|simule|parcelas a partir|at[ée]\s*R\$|pe[çc]a j[áa]|dispon[íi]vel para voc[êe]|renegocia[çc][ãa]o|oportunidades dispon)/i;
+const SCORE_NEG_PROMO  = /(promo[çc][ãa]o|oferta|cupom|desconto|%\s*off|aproveite|parab[ée]ns|cashback|clique|s[óo]\s*hoje|resgate|corre pro app)/i;
 const IN_WORDS  = /te enviou|voc[êe] recebeu|recebemos|recebeu|recebido|recebida|recebimento|valor adicionado|dinheiro adicionado|adicionado|adicionada|adicionou|creditado|creditada|dep[óo]sito|entrada|entrou na|caiu na|reembolso|estorno|pix recebido|transfer[êe]ncia recebida/i;
-const OUT_WORDS = /voc[êe] enviou|enviado|enviada|transfer[êe]ncia enviada|pix enviado|saiu da|pagou|pagamento efetuado|pagamento realizado|compra|d[ée]bito|debitado|debitada|saque/i;
+const OUT_WORDS = /voc[êe] enviou|voc[êe] transferiu|transferiu|transferimos|enviamos|mandou|enviado|enviada|transfer[êe]ncia enviada|transfer[êe]ncia realizada|transfer[êe]ncia feita|pix enviado|pix realizado|pix feito|saiu da|pagou|pagamento efetuado|pagamento realizado|pagamento aprovado|compra|d[ée]bito|debitado|debitada|saque/i;
 
 function toLocalISODate(ms) {
   const d = new Date(ms);
@@ -3475,7 +3517,38 @@ function toLocalISODate(ms) {
   return `${y}-${m}-${day}`;
 }
 
-// FIX A3: regex corrigida (R\$ em vez de R$; \. em vez de .) + opts.silent para batch
+function reconcileOwnTransfers() {
+  let changed = false;
+  const candidates = (db.txs || []).filter(t =>
+    t.status === 'paid' &&
+    !t.refOrderId &&
+    t.accountId &&
+    t.accountId !== 'pending' &&
+    ['Gasto', 'Operação', 'Outras Receitas'].includes(t.cat)
+  );
+  for (let i = 0; i < candidates.length; i++) {
+    const a = candidates[i];
+    if (a.cat === 'Transferência') continue;
+    const aMs = a.createdAt ? new Date(a.createdAt).getTime() : new Date((a.date || todayISO()) + 'T12:00:00').getTime();
+    const match = candidates.find(b => {
+      if (b === a || b.cat === 'Transferência') return false;
+      if (b.type === a.type || b.accountId === a.accountId) return false;
+      if (Math.abs((Number(b.amount) || 0) - (Number(a.amount) || 0)) >= 0.01) return false;
+      const bMs = b.createdAt ? new Date(b.createdAt).getTime() : new Date((b.date || todayISO()) + 'T12:00:00').getTime();
+      return Math.abs(aMs - bMs) <= 15 * 60 * 1000;
+    });
+    if (match) {
+      a.cat = 'Transferência';
+      match.cat = 'Transferência';
+      a.transferPeerId = match.id;
+      match.transferPeerId = a.id;
+      changed = true;
+    }
+  }
+  if (changed) persistDB();
+  return changed;
+}
+
 window.processPaymentNotification = function(rawText, sourceApp = '', msgId = '', eventTimeSec = 0, opts = {}) {
   try {
     const raw = String(rawText || '').trim();
@@ -3498,14 +3571,27 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
       return;
     }
 
-    // FIX A3: regex corrigida
+    const src = String(sourceApp || '').trim().toLowerCase();
+    const rawLow = raw.toLowerCase();
+    const pattern = normalizeNotifPattern(raw);
+
+    const markSeen = () => {
+      if (msgId) {
+        if (!db.queueSync.seenIds.includes(String(msgId))) db.queueSync.seenIds.push(String(msgId));
+        if (db.queueSync.seenIds.length > 500) db.queueSync.seenIds = db.queueSync.seenIds.slice(-500);
+      }
+    };
+
+    if (db.escutaRules && Array.isArray(db.escutaRules.blocked)) {
+      const isBlocked = db.escutaRules.blocked.some(b => b.pattern === pattern && (!b.sourceApp || !src || b.sourceApp === src));
+      if (isBlocked) { markSeen(); persistDB(); return; }
+    }
+
     const rsMatch = raw.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
     if (!rsMatch) return;
     const amount = toAmount(rsMatch[1]);
     if (amount <= 0) return;
 
-    const src = String(sourceApp || '').trim().toLowerCase();
-    const rawLow = raw.toLowerCase();
     if (src && Array.isArray(db.spamSenders) && db.spamSenders.includes(src)) return;
 
     let accountId = null, cardId = null;
@@ -3530,6 +3616,11 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
     }
 
     const isOfficial = Boolean(cardId || accountId);
+
+    const learnedRule = (db.escutaRules && Array.isArray(db.escutaRules.learned))
+      ? db.escutaRules.learned.find(r => r.pattern === pattern && (!r.sourceApp || !src || r.sourceApp === src))
+      : null;
+
     let notifScore = 0;
     if (SCORE_POS_ACTION.test(raw)) notifScore += 3;
     if (SCORE_POS_METHOD.test(raw)) notifScore += 2;
@@ -3537,40 +3628,25 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
     if (SCORE_NEG_OFFER.test(raw)) notifScore -= 4;
     if (SCORE_NEG_PROMO.test(raw)) notifScore -= 3;
 
-    const markSeen = () => {
-      if (msgId) {
-        if (!db.queueSync.seenIds.includes(String(msgId))) db.queueSync.seenIds.push(String(msgId));
-        if (db.queueSync.seenIds.length > 500) db.queueSync.seenIds = db.queueSync.seenIds.slice(-500);
-      }
-    };
-
-    if (notifScore <= 0) { markSeen(); persistDB(); return; }
-
-    if (notifScore < 4) {
-      markSeen();
-      if (!Array.isArray(db.triagem)) db.triagem = [];
-      const dupTri = db.triagem.some(x => {
-        const tMs = x.createdAt ? new Date(x.createdAt).getTime() : 0;
-        return (x.desc || '').toLowerCase() === raw.slice(0, 60).toLowerCase() && Math.abs(eventTimeMs - tMs) < 15 * 60 * 1000;
-      });
-      if (!dupTri) {
-        db.triagem.unshift({ id: 'tri_' + Date.now(), desc: raw.slice(0, 60), sourceApp: sourceApp || '', createdAt: eventIsoStr });
-        if (db.triagem.length > 50) db.triagem = db.triagem.slice(0, 50);
-      }
-      persistDB(); if (!opts.silent) renderAll();
-      return;
+    if (!learnedRule && notifScore <= 0 && !isOfficial) {
+      markSeen(); persistDB(); return;
     }
 
-    const targetAccountId = cardId || accountId || 'pending';
-    let isTriagem = targetAccountId === 'pending';
+    const targetAccountId = learnedRule ? learnedRule.accountId : (cardId || accountId || 'pending');
+    let isTriagem = !learnedRule && (targetAccountId === 'pending' || notifScore < 4);
+
     const hasIn = IN_WORDS.test(raw);
     const hasOut = OUT_WORDS.test(raw);
     let type = null;
 
-    if (hasIn && !hasOut) type = 'income';
-    else if (hasOut && !hasIn) type = 'expense';
-    else if (hasIn && hasOut) {
-      if (/recebeu|recebido|recebida|adicionado|adicionada|creditado|creditada|estorno|reembolso/i.test(raw)) type = 'income';
+    if (learnedRule) {
+      type = learnedRule.type || 'expense';
+    } else if (hasIn && !hasOut) {
+      type = 'income';
+    } else if (hasOut && !hasIn) {
+      type = 'expense';
+    } else if (hasIn && hasOut) {
+      if (/recebeu|recebemos|recebido|recebida|recebimento|adicionado|adicionada|adicionou|creditado|creditada|estorno|reembolso/i.test(raw)) type = 'income';
       else type = 'expense';
     } else {
       type = 'expense';
@@ -3578,8 +3654,11 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
     }
 
     const isDup = db.txs.some(t => {
+      if (t.type !== type) return false;
       if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
-      if ((t.accountId || '') !== targetAccountId && t.accountId !== 'pending') return false;
+      if ((t.accountId || '') !== targetAccountId) {
+        if (t.accountId !== 'pending' || (t.sourceApp || '').toLowerCase() !== src) return false;
+      }
       const txTime = t.createdAt ? new Date(t.createdAt).getTime() : new Date((t.date || eventDateISO) + 'T12:00:00').getTime();
       const diffMs = Math.abs(eventTimeMs - txTime);
       if (diffMs < 15 * 60 * 1000) return true;
@@ -3596,15 +3675,42 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
     if (isDup && !desc.startsWith('[Repetido]')) desc = `[Repetido] ${desc}`;
 
     let cat = 'A Classificar';
-    if (!isTriagem) {
+    if (learnedRule && !isDup) {
+      cat = learnedRule.cat || (type === 'income' ? 'Outras Receitas' : (targetAccountId === 'caixa' ? 'Operação' : 'Gasto'));
+    } else if (!isTriagem) {
       cat = type === 'income' ? 'Outras Receitas' : 'Gasto';
       if (accountId === 'caixa' && type === 'expense') cat = 'Operação';
     }
 
     const txId = String(Date.now()) + '_' + Math.floor(Math.random() * 1000);
-    db.txs.unshift({ id: txId, type, desc, rawNotif: raw, amount, date: eventDateISO, accountId: isTriagem ? 'pending' : targetAccountId, cat, status: isTriagem ? 'pending' : 'paid', createdAt: eventIsoStr, sourceApp: sourceApp });
+    let transferPeer = null;
 
-    if (cardId && !isTriagem) {
+    if (!isTriagem && targetAccountId !== 'pending' && (!learnedRule || cat !== 'Investimento')) {
+      transferPeer = db.txs.find(t => {
+        if (t.status !== 'paid' || t.type === type || t.refOrderId) return false;
+        if (!t.accountId || t.accountId === 'pending' || t.accountId === targetAccountId) return false;
+        if (Math.abs((Number(t.amount) || 0) - amount) >= 0.01) return false;
+        if (!['Gasto', 'Operação', 'Outras Receitas', 'Transferência'].includes(t.cat)) return false;
+        const tMs = t.createdAt ? new Date(t.createdAt).getTime() : new Date((t.date || eventDateISO) + 'T12:00:00').getTime();
+        return Math.abs(eventTimeMs - tMs) <= 15 * 60 * 1000;
+      });
+      if (transferPeer) {
+        cat = 'Transferência';
+        transferPeer.cat = 'Transferência';
+        transferPeer.transferPeerId = txId;
+      }
+    }
+
+    db.txs.unshift({
+      id: txId, type, desc, rawNotif: raw, amount, date: eventDateISO,
+      accountId: isTriagem ? 'pending' : targetAccountId,
+      cat, status: isTriagem ? 'pending' : 'paid',
+      createdAt: eventIsoStr,
+      sourceApp: sourceApp,
+      ...(transferPeer ? { transferPeerId: transferPeer.id } : {})
+    });
+
+    if (cardId && !isTriagem && !learnedRule) {
       const card = db.cards.find(c => c.id === cardId);
       if (card) {
         card.bill = Math.round((card.bill + amount) * 100) / 100;
@@ -3615,13 +3721,12 @@ window.processPaymentNotification = function(rawText, sourceApp = '', msgId = ''
 
     persistDB();
     if (!opts.silent) {
-      showToast(`${isTriagem ? 'A classificar' : (type === 'income' ? 'Entrada' : 'Saída')} capturada: ${money(amount)}`);
+      showToast(`${isTriagem ? 'A classificar' : (transferPeer ? 'Transferência' : (type === 'income' ? 'Entrada' : 'Saída'))} capturada: ${money(amount)}`);
       renderAll();
     }
   } catch (e) { console.error('Erro ao processar notificação', e); }
 };
 
-// FIX B6: batch renderAll() ao final, com opts.silent
 let queueBusy = false;
 async function syncQueueHistory(forceLookbackSec = 0) {
   if (queueBusy) return { ok: false, reason: 'busy' };
@@ -3665,6 +3770,7 @@ async function syncQueueHistory(forceLookbackSec = 0) {
         if (afterLen > beforeLen) processed++;
       }
     }
+    reconcileOwnTransfers();
     if (maxTime > 0) {
       db.queueSync.lastTime = maxTime;
       persistDB();
@@ -3714,7 +3820,7 @@ function initPullToRefresh() {
       pulling = true;
       const eff = dist - deadZone;
       const p = Math.min(1, eff / threshold);
-      indicator.style.transform = `translateY(${Math.min(72, eff * 0.6)}px)`;
+      indicator.style.transform = `translateX(-50%) translateY(${Math.min(72, eff * 0.6)}px)`;
       indicator.style.opacity = String(p);
       icon.style.transform = `rotate(${p * 180}deg)`;
     }
@@ -3723,21 +3829,21 @@ function initPullToRefresh() {
   document.addEventListener('touchend', async () => {
     if (startY === null) return;
     const wasPulling = pulling;
-    const curY = parseFloat(indicator.style.transform.replace(/[^0-9.-]/g, '')) || 0;
+    const curY = parseFloat(indicator.style.transform.split('translateY(')[1]) || 0;
     startY = null; pulling = false;
-    indicator.style.transform = 'translateY(-100%)';
+    indicator.style.transform = 'translateX(-50%) translateY(-60px)';
     indicator.style.opacity = '0';
     if (!wasPulling || curY < threshold * 0.5) return;
 
     icon.classList.add('ptr-spinning');
-    indicator.style.transform = 'translateY(36px)';
+    indicator.style.transform = 'translateX(-50%) translateY(20px)';
     indicator.style.opacity = '1';
     try {
       await syncQueueHistory(3600);
       renderAll();
     } finally {
       setTimeout(() => {
-        indicator.style.transform = 'translateY(-100%)';
+        indicator.style.transform = 'translateX(-50%) translateY(-60px)';
         indicator.style.opacity = '0';
         icon.classList.remove('ptr-spinning');
       }, 300);
@@ -3748,6 +3854,7 @@ function initPullToRefresh() {
 // ===== BOOT =====
 function initApp() {
   loadDB();
+  reconcileOwnTransfers();
   currentTab = 'quick';
   window.switchTab('quick');
   initPullToRefresh();
@@ -3769,6 +3876,7 @@ function initApp() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       loadDB();
+      reconcileOwnTransfers();
       renderAll();
       syncQueueHistory();
     }
@@ -3791,4 +3899,3 @@ function initApp() {
 </script>
 </body>
 </html>
-
